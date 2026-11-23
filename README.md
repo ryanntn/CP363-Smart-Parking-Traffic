@@ -1,107 +1,60 @@
 # Smart Parking & Traffic Management System
 
-A MySQL-based project for managing parking facilities, reservations, vehicles, payments, parking sessions, and traffic data. This project is being developed as both a practical database application and a foundation for a larger web-based system.
+A student-developed database and web application for exploring parking operations, reservations, payments, and traffic data. The project combines a MySQL relational database with a React frontend and a FastAPI backend.
 
-## Project Overview
+This is an ongoing learning and portfolio project. It demonstrates database design, SQL querying, and basic full-stack integration; it is not a production parking service.
 
-The goal of this project is to organize parking and traffic information in a relational database and use SQL to explore how that information can support everyday parking operations and reporting.
+## Technologies
 
-The current implementation focuses on the database layer. It includes the database schema, sample data, SQL queries, views, stored procedures, user-defined functions, and query-performance experiments. I plan to build on this work by connecting the database to a web application.
+- **Database:** MySQL 8, MySQL Workbench, SQL
+- **Backend:** Python, FastAPI, MySQL Connector/Python
+- **Frontend:** React, TypeScript, Vite, CSS
+- **Version control:** Git and GitHub
 
-## Technologies Used
+## Current Features
 
-- **MySQL 8** — relational database
-- **MySQL Workbench** — database development and testing
-- **SQL** — queries, views, stored routines, and performance testing
-- **Git and GitHub** — version control and project hosting
+The web interface currently supports:
 
-A React frontend and Flask backend are possible next steps. They are part of the planned application work, not features currently implemented in this repository.
+- Viewing parking lots, parking spaces, and parking sessions
+- Filtering and searching displayed parking-space and session records
+- Creating, editing, and deleting parking-lot records (subject to database constraints)
+- Selecting and executing eight advanced SQL reports and viewing their results in a table
+
+The database models drivers, registered vehicles, parking lots and spaces, reservations, sessions, payments, traffic sensors, and readings. It also includes views, user-defined functions, stored procedures, and query-performance experiments.
+
+**Scope:** The interface does not implement every database operation. For example, reservations, payments, and traffic readings are represented in the database and SQL reports but do not have their own management pages.
 
 ## Repository Structure
 
 ```text
 CP363-Smart-Parking-Traffic/
-├── README.md
-└── database/
-    ├── schema.sql
-    ├── seed.sql
-    ├── queries.sql
-    ├── advanced_queries.sql
-    ├── advanced_views.sql
-    ├── routines.sql
-    ├── performance_seed.sql
-    └── optimization.sql
+├── backend/
+│   └── app.py                  # FastAPI endpoints and MySQL access
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx             # Main React interface
+│   │   └── App.css             # Interface styling
+│   ├── package.json
+│   └── vite.config.ts
+├── database/
+│   ├── schema.sql              # Tables, keys, and relationships
+│   ├── seed.sql                # Sample data
+│   ├── queries.sql             # Foundational queries
+│   ├── advanced_queries.sql    # Eight advanced reports
+│   ├── advanced_views.sql      # Reusable SQL views
+│   ├── routines.sql            # Functions and procedures
+│   ├── performance_seed.sql    # Synthetic performance dataset
+│   └── optimization.sql        # Index and query-plan experiments
+└── README.md
 ```
 
-## Database Scripts
+## Running Locally
 
-| File | Description |
-|---|---|
-| `schema.sql` | Creates the main database tables and relationships. |
-| `seed.sql` | Inserts the initial sample data. |
-| `queries.sql` | Contains the project's foundational SQL queries. |
-| `advanced_queries.sql` | Includes more advanced queries using joins, CTEs, set operations, aggregation, and window functions. |
-| `advanced_views.sql` | Creates views for live parking-lot status, driver value, and garage regulars. |
-| `routines.sql` | Defines the project's user-defined functions and stored procedures. |
-| `performance_seed.sql` | Generates synthetic data in a separate database for performance testing. |
-| `optimization.sql` | Contains index experiments and `EXPLAIN ANALYZE` queries. |
+### Prerequisites
 
-## Current Functionality
-
-### Parking and traffic data
-
-The database stores information about:
-
-- Parking lots and parking spaces
-- Drivers and registered vehicles
-- Parking reservations
-- Parking sessions, including entry and exit times
-- Payments and payment statuses
-- Traffic sensors and traffic readings
-
-### Advanced SQL
-
-The project uses a range of SQL features, including:
-
-- Multi-table joins and subqueries
-- Aggregate functions and `GROUP BY`
-- Common table expressions (CTEs) and recursive CTEs
-- Window functions such as `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `LAG()`, `NTILE()`, and `PERCENT_RANK()`
-- Set operations such as `EXCEPT` and `UNION ALL`
-- Views for reusable reporting queries
-
-### User-defined functions
-
-The current `routines.sql` file defines three functions:
-
-- `fn_parking_fee` — calculates a parking fee based on the parking duration and hourly rate.
-- `fn_collected_amount` — calculates the total of completed payments for a parking session.
-- `fn_congestion_index` — calculates a congestion score using vehicle count, a threshold, and average speed.
-
-### Stored procedures
-
-The project also includes three stored procedures:
-
-- `sp_close_session` — closes an active parking session and calculates its fee.
-- `sp_lot_daily_report` — generates a daily report for a selected parking lot and date range.
-- `sp_expire_stale_reservations` — marks eligible expired confirmed reservations as `NO_SHOW`.
-
-The exact logic and conditions for these routines are defined in `database/routines.sql`.
-
-## Query Performance Testing
-
-To test queries with a larger dataset, I created a separate database named `smart_parking_perf`. This keeps the synthetic performance data separate from the main `smart_parking_traffic` database.
-
-The performance scripts experiment with indexes and use `EXPLAIN ANALYZE` to compare query execution plans. The recorded execution times are measurements from my test environment, so results may vary depending on the database state, hardware, and repeated runs. They should be treated as observations rather than guaranteed performance improvements.
-
-**Important:** `performance_seed.sql` is intended to populate a fresh performance dataset. The parking-session and traffic-reading inserts can create duplicate records if the script is run again on an already populated database. Only run it when setting up or intentionally rebuilding the performance database.
-
-## Getting Started
-
-### Requirements
-
-- MySQL Server 8.0 or compatible
-- MySQL Workbench or another MySQL client
+- MySQL 8.0.31 or newer (the SQL reports use `EXCEPT`)
+- Python 3
+- Node.js and npm
 - Git
 
 ### 1. Clone the repository
@@ -111,36 +64,70 @@ git clone https://github.com/ryanntn/CP363-Smart-Parking-Traffic.git
 cd CP363-Smart-Parking-Traffic
 ```
 
-### 2. Set up the main database
+### 2. Prepare the database
 
-Open MySQL Workbench, connect to your MySQL server, and run the scripts in an order that respects their dependencies:
+In MySQL Workbench, connect to a local MySQL server and run:
 
 1. `database/schema.sql`
 2. `database/seed.sql`
 3. `database/routines.sql`
-4. `database/queries.sql`
-5. `database/advanced_queries.sql`
-6. `database/advanced_views.sql`
+4. `database/advanced_views.sql`
 
-The schema and sample data need to exist before running queries that depend on them. The advanced queries may also depend on functions created in `routines.sql`.
+The application reads the eight reports directly from `database/advanced_queries.sql`; this file is not required to create database objects. `database/queries.sql` contains additional queries that can be run separately.
 
-### 3. Set up performance testing
+Use the `smart_parking_traffic` database for the application. Ensure the functions in `routines.sql` have been created before running reports that use them.
 
-The performance scripts use `smart_parking_perf` and read some base information from `smart_parking_traffic`. Make sure the performance database and its required tables are prepared before running `database/performance_seed.sql`.
+### 3. Start the backend
 
-Run the performance seed script only when creating a fresh dataset. Once the data has been generated, use `database/optimization.sql` to run the execution-plan experiments.
+Create and activate a Python virtual environment from the repository root:
 
-## Development Roadmap
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install fastapi uvicorn mysql-connector-python python-dotenv
+```
 
-The database is the first major part of the project. Some areas I would like to work on next include:
+Configure the MySQL connection using a local `backend/.env` file and the environment-variable names expected by `backend/app.py`. **Do not commit this file or database credentials.**
 
-- Building a web interface to view parking availability.
-- Connecting the MySQL database to a Flask backend.
-- Using React to build the frontend.
-- Adding pages or features for reservations, parking sessions, payments, and traffic information.
-- Continuing to improve the database design and test query performance.
+Start the API from the repository root:
 
-These are planned improvements and may change as development continues.
+```bash
+python -m uvicorn backend.app:app --reload
+```
+
+The API runs at `http://127.0.0.1:8000`. Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
+
+### 4. Start the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (typically `http://localhost:5173`). Keep the MySQL server, backend, and frontend running while using the application.
+
+## SQL Components
+
+The eight advanced reports cover reservation follow-through, revenue trends, driver usage, congestion escalation, garage-only vehicles, declined-payment timelines, peak-hour occupancy, and parking-space usage. They demonstrate joins, aggregation, common table expressions (including recursion), window functions, set operations, and user-defined functions.
+
+The database also includes:
+
+- **Views:** `v_lot_live_status`, `v_driver_value`, `v_garage_regulars`
+- **Functions:** `fn_parking_fee`, `fn_collected_amount`, `fn_congestion_index`
+- **Procedures:** `sp_close_session`, `sp_lot_daily_report`, `sp_expire_stale_reservations`
+
+### Performance experiments
+
+`database/performance_seed.sql` and `database/optimization.sql` support separate experiments using synthetic data, indexes, and `EXPLAIN ANALYZE`. These are development experiments, not performance guarantees.
+
+**Caution:** The performance seed script is intended for a fresh performance dataset. Running it repeatedly may insert duplicate test records. The separate `smart_parking_perf` database may require additional setup before using these scripts.
+
+## Project Status
+
+The core database and local web interface are implemented. Some application operations and advanced reports still require final end-to-end verification. Future changes may expand the interface or refine the database, but those features are not represented as implemented here.
 
 ## Repository
 
